@@ -9,7 +9,8 @@ on:
 jobs:
   knip-reporter:
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion != 'success' }}
+    timeout-minutes: 5
+    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -19,13 +20,13 @@ jobs:
 
       - name: Read pr number
         id: pr-number
-        uses: juliangruber/read-file-action@v1
+        uses: juliangruber/read-file-action@271ff311a4947af354c6abcd696a306553b9ec18 # v1
         with:
           path: ./pr-number.txt
           trim: true
 
       - name: Report knip results to pull request
-        uses: ubiquity/knip-reporter@main
+        uses: ubiquity/knip-reporter@3026e146207a9bfea5188030bae2d46ec62eb85d # main
         with:
           verbose: true
           comment_id: ${{ github.workflow }}-reporter

@@ -1,0 +1,35 @@
+name: Install Bun dependencies
+description: Reuse dependency downloads and install from the repository lockfile
+inputs:
+  cypress:
+    description: Install and cache the Cypress browser binary
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Set up Bun
+      id: bun
+      uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+    - name: Cache Bun downloads
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: ~/.bun/install/cache
+        key: bun-downloads-${{ runner.os }}-${{ runner.arch }}-${{ steps.bun.outputs.bun-version }}-${{ hashFiles('bun.lock') }}
+
+    - name: Cache Cypress binary
+      if: inputs.cypress == 'true'
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: ~/.cache/Cypress
+        key: cypress-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
+
+    - name: Install dependencies
+      shell: bash
+      env:
+        INSTALL_CYPRESS: ${{ inputs.cypress }}
+      run: |
+        if [[ "$INSTALL_CYPRESS" != true ]]; then
+          export CYPRESS_INSTALL_BINARY=0
+        fi
+        bun install --frozen-lockfile

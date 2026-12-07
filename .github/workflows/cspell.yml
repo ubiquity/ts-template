@@ -1,25 +1,35 @@
 name: Spell Check
 
 on:
+  pull_request:
   push:
+    branches: [development]
+    tags: ['**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   spellcheck:
     name: Check for spelling errors
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      
-      - name: Set up bun
-        uses: oven-sh/setup-bun@v2
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+          persist-credentials: false
 
-      - name: Set up bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: Install cspell
-        run: bun add cspell
+      - uses: ./.github/actions/install
 
       - name: Run cspell
-        run: bun run format:cspell
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash .github/actions/checks/spelling.sh

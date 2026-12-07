@@ -1,0 +1,41 @@
+name: Detect verification changes
+
+on:
+  workflow_call:
+    outputs:
+      build:
+        description: Build or deployment inputs changed
+        value: ${{ jobs.detect.outputs.build }}
+      cypress:
+        description: Browser test inputs changed
+        value: ${{ jobs.detect.outputs.cypress }}
+      jest:
+        description: Unit test inputs changed
+        value: ${{ jobs.detect.outputs.jest }}
+      knip:
+        description: Repository-wide Knip inputs changed
+        value: ${{ jobs.detect.outputs.knip }}
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      build: ${{ steps.paths.outputs.build }}
+      cypress: ${{ steps.paths.outputs.cypress }}
+      jest: ${{ steps.paths.outputs.jest }}
+      knip: ${{ steps.paths.outputs.knip }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: paths
+        uses: ./.github/actions/changes
+        with:
+          base-sha: ${{ github.event.pull_request.base.sha || github.event.before }}
+          head-sha: ${{ github.event.pull_request.head.sha || github.sha }}
+          event: ${{ github.event_name }}

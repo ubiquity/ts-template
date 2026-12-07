@@ -1,0 +1,35 @@
+name: Detect verification changes
+description: Classify changed paths and run all checks if the comparison is unavailable
+inputs:
+  base-sha:
+    description: Pull request base SHA or previous push SHA
+    required: true
+  head-sha:
+    description: Pull request head SHA or new push SHA
+    required: true
+  event:
+    description: Event that supplied the commit SHAs
+    required: true
+outputs:
+  build:
+    description: Build or deployment inputs changed
+    value: ${{ steps.diff.outputs.build }}
+  cypress:
+    description: Browser test inputs changed
+    value: ${{ steps.diff.outputs.cypress }}
+  jest:
+    description: Unit test inputs changed
+    value: ${{ steps.diff.outputs.jest }}
+  knip:
+    description: Repository-wide Knip inputs changed
+    value: ${{ steps.diff.outputs.knip }}
+runs:
+  using: composite
+  steps:
+    - id: diff
+      shell: bash
+      env:
+        BASE_SHA: ${{ inputs.base-sha }}
+        HEAD_SHA: ${{ inputs.head-sha }}
+        DIFF_EVENT: ${{ inputs.event }}
+      run: bash "$GITHUB_ACTION_PATH/classify.sh"
