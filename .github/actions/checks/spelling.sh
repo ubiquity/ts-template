@@ -27,8 +27,8 @@ while IFS= read -r -d '' path; do
       exit ;;
   esac
   if [[ -f $path ]]; then
-    printf '%s\n' "$path" >> "$files_to_check"
+    printf '%s/%s\n' "$PWD" "$path" >> "$files_to_check"
   fi
 done < "$changed_paths"
 
-bun run format:cspell --no-must-find-files --file-list "$files_to_check"
+bun run format:cspell --no-must-find-files --file-list stdin < "$files_to_check"
