@@ -3,16 +3,33 @@ name: Deploy to Cloudflare Pages
 on:
   workflow_run:
     workflows: ["Build"]
-    types:
-      - completed
+    types: [completed]
 
 jobs:
   deploy-to-cloudflare:
     name: Automatic Cloudflare Deploy
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event.workflow_run.head_branch }}
+      cancel-in-progress: false
     steps:
+      - name: Check whether this Build attempt produced the deployment artifact
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          build_job=$(gh api --paginate --jq '.jobs[] | select(.name == "build" and .conclusion == "success") | .id' \
+            "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs")
+          if [[ -n "$build_job" ]]; then
+            echo 'built=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy to Cloudflare
-        if: ${{ github.event.workflow_run.conclusion == 'success' }}
+        if: steps.build.outputs.built == 'true'
         uses: ubiquity/cloudflare-deploy-action@main
         with:
           repository: ${{ github.repository }}

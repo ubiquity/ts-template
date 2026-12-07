@@ -5,7 +5,7 @@
 - [x] Read the repository guidance, README, workflow files, and CI entry points. Inventory the baseline using public Actions history.
 - [x] Add a shared pull-request change detector. Exercise it during validation.
 - [x] Wire detection and shared dependency caching into Build, Cypress, Jest, and Knip.
-- [ ] Finish commit-message CI, deployment and reporter gates, and job limits.
+- [x] Finish commit-message and spelling CI, deployment and reporter gates, and job limits.
 - [ ] Validate all workflows and local commands. Document change examples, savings, and owner actions.
 
 ## Original workflow inventory
