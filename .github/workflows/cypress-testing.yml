@@ -1,23 +1,38 @@
 name: Run Cypress testing suite
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: ["Build"]
-    types:
-      - completed
+  pull_request:
+  push:
+    branches: [development]
+    tags: ['**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  changes:
+    if: github.event_name != 'workflow_dispatch' && !startsWith(github.ref, 'refs/tags/')
+    uses: ./.github/workflows/changes.yml
+
   cypress-run:
+    needs: changes
+    if: "!cancelled() && needs.changes.outputs.cypress != 'false'"
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up bun
-        uses: oven-sh/setup-bun@v2
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install
+        with:
+          cypress: 'true'
       - name: Cypress run
-        uses: cypress-io/github-action@v6
+        uses: cypress-io/github-action@f790eee7a50d9505912f50c2095510be7de06aa7 # v6
         with:
           install: false
           build: bun run build
