@@ -145,8 +145,11 @@ options from interfering with the lint program's types.
 Adjust `include` to the target's real source, test, script, ops, and benchmark
 directories. When the target has `.tsx`/`.jsx`, add those extensions to `include`
 and set a JSX compiler option matching the runtime (for example
-`"jsx": "react-jsx"`); the TS/MJS example above does not cover those extensions
-automatically. The simple profile keeps the same compiler options without the
+`"jsx": "react-jsx"`); when covering `.jsx` (or `.js`/`.mjs`) files, also enable
+`"allowJs": true` in `compilerOptions` so TypeScript includes JavaScript inputs
+in the lint program instead of rejecting them as not-included. The TS/MJS
+example above does not cover those extensions automatically. The simple profile
+keeps the same compiler options without the
 `typeRoots`/`types` entries and includes only its own source path plus
 `.deno-types.d.ts`; add the Node type entries only when the lint program actually
 uses Node APIs.
